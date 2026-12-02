@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURUM DRIVE — Аренда премиальных автомобилей</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0c;
+    --bg-soft: #111114;
+    --card: #16161b;
+    --border: rgba(212, 175, 110, 0.16);
+    --gold: #d4af6e;
+    --gold-bright: #e8c988;
+    --gold-dim: #a8864a;
+    --text: #f5f2ea;
+    --muted: #9b978a;
+    --radius: 18px;
+    --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    --container: 1200px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Manrope', 'Segoe UI', Arial, sans-serif;
+    font-weight: 400;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  ::selection { background: rgba(212, 175, 110, 0.3); color: #fff; }
+
+  h1, h2, h3 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  .container { max-width: var(--container); margin: 0 auto; padding: 0 24px; }
+
+  .glow {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(140px);
+    opacity: 0.16;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .glow-1 { width: 520px; height: 520px; background: #c9a45a; top: -180px; left: -140px; }
+  .glow-2 { width: 420px; height: 420px; background: #7a5a2e; top: 40%; right: -160px; }
+
+  header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(10, 10, 12, 0.86);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+  }
+  header.scrolled {
+    background: rgba(10, 10, 12, 0.96);
+    border-bottom-color: var(--border);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+  .header-inner {
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); }
+  .logo-mark {
+    width: 42px; height: 42px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--gold);
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .logo-text { font-size: 17px; letter-spacing: 4px; text-transform: uppercase; font-weight: 600; }
+  .logo-text span { color: var(--gold); }
+
+  nav.desktop-nav { display: flex; gap: 34px; }
+  nav.desktop-nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 14px;
+    letter-spacing: 0.6px;
+    transition: color 0.25s ease;
+    position: relative;
+  }
+  nav.desktop-nav a::after {
+    content: '';
+    position: absolute;
+    left: 0; bottom: -6px;
+    width: 0; height: 1px;
+    background: var(--gold);
+    transition: width 0.3s ease;
+  }
+  nav.desktop-nav a:hover { color: var(--text); }
+  nav.desktop-nav a:hover::after { width: 100%; }
+
+  .header-actions { display: flex; align-items: center; gap: 18px; }
+  .header-phone { color: var(--text); text-decoration: none; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .header-phone:hover { color: var(--gold); }
+
+  .btn {
+    display: inline-block;
+    padding: 13px 28px;
+    border: none;
+    border-radius: 999px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, color 0.25s ease;
+  }
+  .btn-gold { background: linear-gradient(135deg, var(--gold-bright), var(--gold-dim)); color: #14100a; }
+  .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(212, 175, 110, 0.35); }
+  .btn-outline { background: transparent; border: 1px solid rgba(212, 175, 110, 0.55); color: var(--gold); }
+  .btn-outline:hover { background: rgba(212, 175, 110, 0.1); transform: translateY(-2px); }
+  .btn-large { padding: 17px 38px; font-size: 15px; }
+
+  .burger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px;
+    z-index: 110;
+  }
+  .burger span { width: 24px; height: 2px; background: var(--text); transition: transform 0.3s ease, opacity 0.3s ease; }
+  .burger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .burger.open span:nth-child(2) { opacity: 0; }
+  .burger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  .mobile-menu {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 10, 12, 0.98);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    z-index: 105;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+  .mobile-menu.open { opacity: 1; pointer-events: auto; }
+  .mobile-menu a {
+    color: var(--text);
+    text-decoration: none;
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: color 0.25s;
+  }
+  .mobile-menu a:hover { color: var(--gold); }
+
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 140px 0 90px;
+    background:
+      radial-gradient(ellipse at 70% 30%, rgba(84, 63, 24, 0.28), transparent 55%),
+      linear-gradient(180deg, #0c0c0f 0%, var(--bg) 100%);
+  }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; align-items: center; gap: 60px; }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--gold);
+    font-size: 12px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 22px;
+  }
+  .eyebrow::before { content: ''; width: 40px; height: 1px; background: var(--gold); }
+
+  .hero h1 { font-size: clamp(40px, 5.4vw, 68px); margin-bottom: 24px; }
+  .hero h1 em { font-style: italic; color: var(--gold); }
+  .hero-sub { color: var(--muted); font-size: 17px; max-width: 520px; margin-bottom: 38px; }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 56px; }
+
+  .hero-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 44px;
+    border-top: 1px solid var(--border);
+    padding-top: 28px;
+  }
+  .stat strong { display: block; font-family: 'Playfair Display', serif; font-size: 32px; color: var(--gold); line-height: 1.1; }
+  .stat span { font-size: 13px; color: var(--muted); letter-spacing: 0.5px; }
+
+  .hero-visual { position: relative; }
+  .hero-photo {
+    width: 100%;
+    aspect-ratio: 5 / 4;
+    object-fit: cover;
+    border-radius: 26px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    display: block;
+    background: #1a1a1f;
+  }
+
+  .hero-badge {
+    position: absolute;
+    right: 18px; bottom: 24px;
+    background: rgba(22, 22, 27, 0.92);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+  }
+  .hero-badge .icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--gold-bright), var(--gold-dim));
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+  }
+  .hero-badge p { font-size: 13px; color: var(--muted); line-height: 1.4; }
+  .hero-badge strong { font-size: 15px; color: var(--text); }
+
+  .brands { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 30px 0; background: var(--bg-soft); }
+  .brands-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 24px; opacity: 0.6; }
+  .brands-inner span { font-family: 'Playfair Display', serif; font-size: 22px; letter-spacing: 3px; color: var(--muted); white-space: nowrap; }
+
+  section { position: relative; z-index: 1; }
+  .section { padding: 110px 0; }
+
+  .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; margin-bottom: 56px; }
+  .section-head h2 { font-size: clamp(30px, 3.6vw, 46px); }
+  .section-head p { color: var(--muted); max-width: 440px; font-size: 15px; }
+  .section-head .eyebrow { margin-bottom: 12px; }
+
+  .fleet { background: linear-gradient(180deg, var(--bg) 0%, var(--bg-soft) 100%); }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 44px; }
+  .filter-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .filter-btn:hover { color: var(--text); border-color: var(--gold); }
+  .filter-btn.active {
+    background: linear-gradient(135deg, var(--gold-bright), var(--gold-dim));
+    color: #14100a;
+    border-color: transparent;
+    font-weight: 600;
+  }
+
+  .cars-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 28px; }
+
+  .car-card {
+    background: var(--card);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+  .car-card.hidden { display: none; }
+  .car-card:hover { transform: translateY(-8px); border-color: var(--border); box-shadow: var(--shadow); }
+
+  .car-media { position: relative; background: #141418; overflow: hidden; }
+  .car-media img {
+    width: 100%;
+    height: 215px;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s ease;
+  }
+  .car-card:hover .car-media img { transform: scale(1.06); }
+  .car-media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 55%, rgba(10, 10, 12, 0.72));
+    pointer-events: none;
+  }
+  .car-tag {
+    position: absolute;
+    top: 16px; left: 16px;
+    z-index: 2;
+    background: linear-gradient(135deg, var(--gold-bright), var(--gold-dim));
+    color: #14100a;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    border-radius: 999px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  }
+
+  .car-body { padding: 24px 26px 28px; }
+  .car-body h3 { font-size: 22px; margin-bottom: 10px; }
+  .car-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    margin-bottom: 20px;
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+  .car-specs span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .car-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .car-price { display: flex; align-items: baseline; gap: 6px; }
+  .car-price strong { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--gold); }
+  .car-price span { font-size: 13px; color: var(--muted); }
+  .btn-small { padding: 10px 22px; font-size: 12px; }
+
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 26px; }
+  .feature {
+    background: var(--card);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: var(--radius);
+    padding: 34px 30px;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+  }
+  .feature:hover { transform: translateY(-6px); border-color: var(--border); }
+  .feature-icon {
+    width: 58px; height: 58px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(212, 175, 110, 0.2), rgba(212, 175, 110, 0.05));
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+    margin-bottom: 22px;
+  }
+  .feature h3 { font-size: 21px; margin-bottom: 10px; }
+  .feature p { color: var(--muted); font-size: 14px; }
+
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 26px; }
+  .step {
+    position: relative;
+    padding: 36px 30px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+  .step-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 56px;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(212, 175, 110, 0.5);
+    position: absolute;
+    top: 14px; right: 22px;
+  }
+  .step h3 { font-size: 21px; margin-bottom: 12px; }
+  .step p { color: var(--muted); font-size: 14px; }
+
+  .booking { background: radial-gradient(ellipse at 50% 0%, rgba(84, 63, 24, 0.3), transparent 60%), var(--bg-soft); }
+  .booking-card {
+    max-width: 860px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 50px;
+    box-shadow: var(--shadow);
+  }
+  .booking-card h2 { font-size: 34px; margin-bottom: 8px; }
+  .booking-card .section-sub { color: var(--muted); margin-bottom: 36px; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: var(--text);
+    font-family: 'Manrope', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(212, 175, 110, 0.12);
+  }
+  .field select option { background: var(--bg); }
+  .field textarea { resize: vertical; min-height: 90px; }
+  .booking-card .btn { width: 100%; margin-top: 6px; }
+
+  .form-message { display: none; margin-top: 18px; padding: 14px 18px; border-radius: 12px; font-size: 14px; text-align: center; }
+  .form-message.success {
+    display: block;
+    background: rgba(82, 183, 136, 0.12);
+    border: 1px solid rgba(82, 183, 136, 0.4);
+    color: #6fe3a8;
+  }
+  .form-message.error {
+    display: block;
+    background: rgba(224, 94, 94, 0.12);
+    border: 1px solid rgba(224, 94, 94, 0.4);
+    color: #f09090;
+  }
+
+  .testimonials { background: var(--bg); }
+  .slider { position: relative; max-width: 780px; margin: 0 auto; overflow: hidden; }
+  .slides { display: flex; transition: transform 0.55s ease; }
+  .slide { min-width: 100%; padding: 10px 20px; text-align: center; }
+  .slide-stars { color: var(--gold); font-size: 18px; letter-spacing: 6px; margin-bottom: 24px; }
+  .slide blockquote {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(20px, 2.4vw, 28px);
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--text);
+    margin-bottom: 30px;
+  }
+  .slide-author { font-size: 15px; font-weight: 600; letter-spacing: 0.5px; }
+  .slide-author span { display: block; color: var(--muted); font-weight: 400; font-size: 13px; margin-top: 4px; }
+
+  .slider-controls { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 36px; }
+  .slider-btn {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--gold);
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .slider-btn:hover { background: rgba(212, 175, 110, 0.1); border-color: var(--gold); }
+
+  .dots { display: flex; gap: 8px; }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+    border: none;
+    cursor: pointer;
+    transition: background 0.25s ease, transform 0.25s ease;
+  }
+  .dot.active { background: var(--gold); transform: scale(1.3); }
+
+  .cta-banner {
+    background:
+      radial-gradient(ellipse at 80% 50%, rgba(84, 63, 24, 0.4), transparent 60%),
+      linear-gradient(135deg, #121216, #0c0c0f);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 90px 0;
+    text-align: center;
+  }
+  .cta-banner h2 { font-size: clamp(30px, 4vw, 48px); margin-bottom: 16px; }
+  .cta-banner p { color: var(--muted); max-width: 520px; margin: 0 auto 36px; }
+
+  footer { background: var(--bg-soft); border-top: 1px solid rgba(255, 255, 255, 0.05); padding: 70px 0 30px; }
+  .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 50px; }
+  .footer-brand p { color: var(--muted); font-size: 14px; margin-top: 18px; max-width: 300px; }
+  footer h4 {
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-family: 'Manrope', sans-serif;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+  footer ul { list-style: none; }
+  footer ul li { margin-bottom: 12px; }
+  footer ul a { color: var(--muted); text-decoration: none; font-size: 14px; transition: color 0.25s ease; }
+  footer ul a:hover { color: var(--gold); }
+
+  .footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    padding-top: 24px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .reveal { opacity: 0; transform: translateY(34px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 960px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+    .hero-visual { order: -1; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .section { padding: 80px 0; }
+  }
+
+  @media (max-width: 720px) {
+    nav.desktop-nav, .header-phone { display: none; }
+    .burger { display: flex; }
+    .form-row { grid-template-columns: 1fr; }
+    .booking-card { padding: 32px 24px; }
+    .section-head { flex-direction: column; align-items: flex-start; }
+    .hero { padding-top: 120px; }
+    .cars-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; gap: 32px; }
+    .hero-cta .btn { width: 100%; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="glow glow-1"></div>
+  <div class="glow glow-2"></div>
+
+  <!-- ================= HEADER ================= -->
+  <header id="header">
+    <div class="header-inner">
+      <a href="#hero" class="logo">
+        <div class="logo-mark">A</div>
+        <div class="logo-text">Aurum<span>Drive</span></div>
+      </a>
+      <nav class="desktop-nav">
+        <a href="#hero">Главная</a>
+        <a href="#fleet">Автопарк</a>
+        <a href="#features">Преимущества</a>
+        <a href="#booking">Бронирование</a>
+        <a href="#reviews">Отзывы</a>
+        <a href="#contacts">Контакты</a>
+      </nav>
+      <div class="header-actions">
+        <a href="tel:+992029119090" class="header-phone">+992 02 911 90 90</a>
+        <a href="#booking" class="btn btn-gold">Забронировать</a>
+        <button class="burger" id="burger" aria-label="Открыть меню">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#hero">Главная</a>
+    <a href="#fleet">Автопарк</a>
+    <a href="#features">Преимущества</a>
+    <a href="#booking">Бронирование</a>
+    <a href="#reviews">Отзывы</a>
+    <a href="#contacts">Контакты</a>
+  </div>
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" id="hero">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <span class="eyebrow">Премиум аренда автомобилей</span>
+        <h1>Исключительные автомобили.<br><em>Незабываемые</em> впечатления.</h1>
+        <p class="hero-sub">
+          Более 120 премиальных и люксовых автомобилей в безупречном состоянии,
+          с личным водителем или без. Доставка в любую точку города за 40 минут.
+        </p>
+        <div class="hero-cta">
+          <a href="#fleet" class="btn btn-gold btn-large">Выбрать автомобиль</a>
+          <a href="#booking" class="btn btn-outline btn-large">Оставить заявку</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><strong>12 лет</strong><span>на рынке люкс-аренды</span></div>
+          <div class="stat"><strong>4 800+</strong><span>довольных клиентов</span></div>
+          <div class="stat"><strong>24/7</strong><span>поддержка на связи</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img class="hero-photo"
+             src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80"
+             alt="Роскошный автомобиль на фоне города">
+        <div class="hero-badge">
+          <div class="icon">✦</div>
+          <div>
+            <strong>Без залога</strong>
+            <p>для клиентов с рейтингом<br>более 4.5★</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BRANDS ================= -->
+  <div class="brands">
+    <div class="container brands-inner">
+      <span>BENTLEY</span>
+      <span>MERCEDES-BENZ</span>
+      <span>ROLLS-ROYCE</span>
+      <span>PORSCHE</span>
+      <span>LAMBORGHINI</span>
+      <span>FERRARI</span>
+      <span>ASTON MARTIN</span>
+      <span>BMW</span>
+    </div>
+  </div>
+
+  <!-- ================= FLEET ================= -->
+  <section class="section fleet" id="fleet">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <span class="eyebrow">Наш автопарк</span>
+          <h2>Выберите свой автомобиль</h2>
+        </div>
+        <p>Каждый автомобиль проходит техническое обслуживание перед каждой выдачей и предоставляется с полной страховкой КАСКО.</p>
+      </div>
+
+      <div class="filters reveal">
+        <button class="filter-btn active" data-filter="all">Все</button>
+        <button class="filter-btn" data-filter="sedan">Седаны</button>
+        <button class="filter-btn" data-filter="coupe">Купе</button>
+        <button class="filter-btn" data-filter="suv">Внедорожники</button>
+        <button class="filter-btn" data-filter="cabrio">Кабриолеты</button>
+      </div>
+
+      <div class="cars-grid" id="carsGrid">
+
+        <!-- 1. Mercedes-Benz S-Class -->
+        <article class="car-card reveal" data-category="sedan">
+          <div class="car-media">
+            <span class="car-tag">Хит проката</span>
+            <img src="https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=900&q=80" alt="Mercedes-Benz S-Class" loading="lazy">
+          </div>
+          <div class="car-body">
+            <h3>Mercedes-Benz S-Class</h3>
+            <div class="car-specs">
+              <span>⚙ 3.0 л · V6</span>
+              <span>🏁 496 л.с.</span>
+              <span>⏱ 4.1 с</span>
+              <span>📅 2023</span>
+            </div>
+            <div class="car-row">
+              <div class="car-price"><strong>25 000 ₽</strong><span>/ сутки</span></div>
+              <a href="#booking" class="btn btn-gold btn-small">Арендовать</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. Porsche 911 Carrera -->
+        <article class="car-card reveal" data-category="coupe">
+          <div class="car-media">
+            <span class="car-tag">Новинка</span>
+            <img src="https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?auto=format&fit=crop&w=900&q=80" alt="Porsche 911 Carrera" loading="lazy">
+          </div>
+          <div class="car-body">
+            <h3>Porsche 911 Carrera</h3>
+            <div class="car-specs">
+              <span>⚙ 3.0 л · B6</span>
+              <span>🏁 480 л.с.</span>
+              <span>⏱ 3.4 с</span>
+              <span>📅 2024</span>
+            </div>
+            <div class="car-row">
+              <div class="car-price"><strong>34 000 ₽</strong><span>/ сутки</span></div>
+              <a href="#booking" class="btn btn-gold btn-small">Арендовать</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. Bentley Bentayga -->
+        <article class="car-card reveal" data-category="suv">
+          <div class="car-media">
+            <span class="car-tag">Топ выбор</span>
+            <img src="https://images.unsplash.com/photo-1525609004556-c46c7d6cf023?auto=format&fit=crop&w=900&q=80" alt="Bentley Bentayga" loading="lazy">
+          </div>
+          <div class="car-body">
+            <h3>Bentley Bentayga</h3>
+            <div class="car-specs">
+              <span>⚙ 4.0 л · V8</span>
+              <span>🏁 550 л.с.</span>
+              <span>⏱ 4.5 с</span>
+              <span>📅 2023</span>
+            </div>
+            <div class="car-row">
+              <div class="car-price"><strong>45 000 ₽</strong><span>/ сутки</span></div>
+              <a href="#booking" class="btn btn-gold btn-small">Арендовать</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. BMW M4 Convertible -->
+        <article class="car-card reveal" data-category="cabrio">
+          <div class="car-media">
+            <span class="car-tag">Кабриолет</span>
+            <img src="https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=900&q=80" alt="BMW M4 Convertible" loading="lazy">
+          </div>
+          <div class="car-body">
+            <h3>BMW M4 Convertible</h3>
+            <div class="car-specs">
+              <span>⚙ 3.0 л · B6</span>
+              <span>🏁 510 л.с.</span>
+              <span>⏱ 3.7 с</span>
+              <span>📅 2024</span>
+            </div>
+            <div class="car-row">
+              <div class="car-price"><strong>32 000 ₽</strong><span>/ сутки</span></div>
+              <a href="#booking" class="btn btn-gold btn-small">Арендовать</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 5. Range Rover Autobiography -->
+        <article class="car-card reveal" data-category="suv">
+          <div class="car-media">
+            <span class="car-tag">ВИП</span>
+            <img src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=900&q=80" alt="Range Rover Autobiography" loading="lazy">
+          </div>
+          <div class="car-body">
+            <h3>Range Rover Autobiography</h3>
+            <div class="car-specs">
+              <span>⚙ 4.4 л · V8</span>
+              <span>🏁 525 л.с.</span>
+              <span>⏱ 4.7 с</span>
+              <span>📅 2024</span>
+            </div>
+            <div class="car-row">
+              <div class="car-price"><strong>38 000 ₽</strong><span>/ сутки</span></div>
+              <a href="#booking" class="btn btn-gold btn-small">Арендовать</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 6. Lamborghini Huracán -->
+        <article class="car-card reveal" data-category="coupe">
+          <div class="car-media">
+            <span class="car-tag">Хит проката</span>
+            <img src="https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=900&q=80" alt="Lamborghini Huracán" loading="lazy">
+          </div>
+          <div class="car-body">
+            <h3>Lamborghini Huracán</h3>
+            <div class="car-specs">
+              <span>⚙ 5.2 л · V10</span>
+              <span>🏁 640 л.с.</span>
+              <span>⏱ 2.9 с</span>
+              <span>📅 2023</span>
+            </div>
+            <div class="car-row">
+              <div class="car-price"><strong>60 000 ₽</strong><span>/ сутки</span></div>
+              <a href="#booking" class="btn btn-gold btn-small">Арендовать</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 7. Audi A8 L -->
+        <article class="car-card reveal" data-category="sedan">
+          <div class="car-media">
+            <span class="car-tag">Premium</span>
+            <img src="https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80" alt="Audi A8 L" loading="lazy">
+          </div>
+          <div class="car-body">
+            <h3>Audi A8 L</h3>
+            <div class="car-specs">
+              <span>⚙ 3.0 л · V6</span>
+              <span>🏁 460 л.с.</span>
+              <span>⏱ 4.4 с</span>
+              <span>📅 2023</span>
+            </div>
+            <div class="car-row">
+              <div class="car-price"><strong>27 000 ₽</strong><span>/ сутки</span></div>
+              <a href="#booking" class="btn btn-gold btn-small">Арендовать</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 8. Mercedes-AMG SL Roadster -->
+        <article class="car-card reveal" data-category="cabrio">
+          <div class="car-media">
+            <span class="car-tag">2 места</span>
+            <img src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=900&q=80" alt="Mercedes-AMG SL Roadster" loading="lazy">
+          </div>
+          <div class="car-body">
+            <h3>Mercedes-AMG SL Roadster</h3>
+            <div class="car-specs">
+              <span>⚙ 4.0 л · V8</span>
+              <span>🏁 585 л.с.</span>
+              <span>⏱ 3.6 с</span>
+              <span>📅 2024</span>
+            </div>
+            <div class="car-row">
+              <div class="car-price"><strong>40 000 ₽</strong><span>/ сутки</span></div>
+              <a href="#booking" class="btn btn-gold btn-small">Арендовать</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 9. Rolls-Royce Ghost -->
+        <article class="car-card reveal" data-category="sedan">
+          <div class="car-media">
+            <span class="car-tag">Флагман</span>
+            <img src="https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=900&q=80" alt="Rolls-Royce Ghost" loading="lazy">
+          </div>
+          <div class="car-body">
+            <h3>Rolls-Royce Ghost</h3>
+            <div class="car-specs">
+              <span>⚙ 6.7 л · V12</span>
+              <span>🏁 571 л.с.</span>
+              <span>⏱ 4.8 с</span>
+              <span>📅 2023</span>
+            </div>
+            <div class="car-row">
+              <div class="car-price"><strong>75 000 ₽</strong><span>/ сутки</span></div>
+              <a href="#booking" class="btn btn-gold btn-small">Арендовать</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 10. Aston Martin DBX707 -->
+        <article class="car-card reveal" data-category="suv">
+          <div class="car-media">
+            <span class="car-tag">Новинка</span>
+            <img src="https://images.unsplash.com/photo-1587506911776-389cc3f47e72?auto=format&fit=crop&w=900&q=80" alt="Aston Martin DBX707" loading="lazy">
+          </div>
+          <div class="car-body">
+            <h3>Aston Martin DBX707</h3>
+            <div class="car-specs">
+              <span>⚙ 4.0 л · V8</span>
+              <span>🏁 707 л.с.</span>
+              <span>⏱ 3.3 с</span>
+              <span>📅 2024</span>
+            </div>
+            <div class="car-row">
+              <div class="car-price"><strong>55 000 ₽</strong><span>/ сутки</span></div>
+              <a href="#booking" class="btn btn-gold btn-small">Арендовать</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 11. Ferrari Roma -->
+        <article class="car-card reveal" data-category="coupe">
+          <div class="car-media">
+            <span class="car-tag">Хит проката</span>
+            <img src="https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=900&q=80" alt="Ferrari Roma" loading="lazy">
+          </div>
+          <div class="car-body">
+            <h3>Ferrari Roma</h3>
+            <div class="car-specs">
+              <span>⚙ 3.9 л · V8</span>
+              <span>🏁 620 л.с.</span>
+              <span>⏱ 3.4 с</span>
+              <span>📅 2024</span>
+            </div>
+            <div class="car-row">
+              <div class="car-price"><strong>70 000 ₽</strong><span>/ сутки</span></div>
+              <a href="#booking" class="btn btn-gold btn-small">Арендовать</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 12. Jaguar F-Type R -->
+        <article class="car-card reveal" data-category="cabrio">
+          <div class="car-media">
+            <span class="car-tag">Кабриолет</span>
+            <img src="https://images.unsplash.com/photo-1503056766098-10b0d7f99f2c?auto=format&fit=crop&w=900&q=80" alt="Jaguar F-Type R" loading="lazy">
+          </div>
+          <div class="car-body">
+            <h3>Jaguar F-Type R</h3>
+            <div class="car-specs">
+              <span>⚙ 5.0 л · V8</span>
+              <span>🏁 575 л.с.</span>
+              <span>⏱ 3.6 с</span>
+              <span>📅 2023</span>
+            </div>
+            <div class="car-row">
+              <div class="car-price"><strong>29 000 ₽</strong><span>/ сутки</span></div>
+              <a href="#booking" class="btn btn-gold btn-small">Арендовать</a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FEATURES ================= -->
+  <section class="section" id="features">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <span class="eyebrow">Почему мы</span>
+          <h2>Премиум-сервис в каждой детали</h2>
+        </div>
+        <p>Мы заботимся о том, чтобы каждая поездка с нами была безупречной — от подачи автомобиля до возврата ключей.</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature reveal">
+          <div class="feature-icon">🛡️</div>
+          <h3>Полная страховка</h3>
+          <p>КАСКО без франшизы включено в стоимость аренды каждого автомобиля. Вы защищены на 100%.</p>
+        </div>
+        <div class="feature reveal">
+          <div class="feature-icon">🧑‍✈️</div>
+          <h3>Личный водитель</h3>
+          <p>Профессиональные водители с рейтингом 4.9+ доступны для всех классов автомобилей по запросу.</p>
+        </div>
+        <div class="feature reveal">
+          <div class="feature-icon">🔧</div>
+          <h3>Идеальное состояние</h3>
+          <p>Каждый автомобиль проходит сервисное обслуживание перед выдачей и моется внутри и снаружи.</p>
+        </div>
+        <div class="feature reveal">
+          <div class="feature-icon">🕐</div>
+          <h3>Доставка 40 минут</h3>
+          <p>Привезём автомобиль в любую точку города за 40 минут. Круглосуточно, без выходных.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HOW IT WORKS ================= -->
+  <section class="section" style="background: var(--bg-soft);">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <span class="eyebrow">Как это работает</span>
+          <h2>Аренда за три шага</h2>
+        </div>
+        <p>Мы сделали процесс максимально простым — от заявки до ключей в руках проходит меньше часа.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step reveal">
+          <div class="step-num">01</div>
+          <h3>Выберите автомобиль</h3>
+          <p>Изучите автопарк, сравните характеристики и забронируйте понравившуюся модель онлайн или по телефону.</p>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">02</div>
+          <h3>Подтвердите документы</h3>
+          <p>Понадобятся паспорт и водительское удостоверение. Договор подписываем онлайн — приезжать в офис не обязательно.</p>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">03</div>
+          <h3>Получите ключи</h3>
+          <p>Мы привезём автомобиль в удобное место и время. По окончании аренды заберём его там, где вам удобно.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BOOKING ================= -->
+  <section class="section booking" id="booking">
+    <div class="container">
+      <div class="booking-card reveal">
+        <h2>Забронировать автомобиль</h2>
+        <p class="section-sub">Оставьте заявку — менеджер свяжется с вами в течение 15 минут</p>
+
+        <form id="bookingForm" novalidate>
+          <div class="form-row">
+            <div class="field">
+              <label for="name">Ваше имя</label>
+              <input type="text" id="name" name="name" placeholder="Иван Петров" required>
+            </div>
+            <div class="field">
+              <label for="phone">Телефон</label>
+              <input type="tel" id="phone" name="phone" placeholder="+992 __ ___ __ __" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="car">Автомобиль</label>
+              <select id="car" name="car" required>
+                <option value="" disabled selected>Выберите модель</option>
+                <option>Mercedes-Benz S-Class</option>
+                <option>Porsche 911 Carrera</option>
+                <option>Bentley Bentayga</option>
+                <option>BMW M4 Convertible</option>
+                <option>Range Rover Autobiography</option>
+                <option>Lamborghini Huracán</option>
+                <option>Audi A8 L</option>
+                <option>Mercedes-AMG SL Roadster</option>
+                <option>Rolls-Royce Ghost</option>
+                <option>Aston Martin DBX707</option>
+                <option>Ferrari Roma</option>
+                <option>Jaguar F-Type R</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="period">Срок аренды</label>
+              <select id="period" name="period" required>
+                <option value="" disabled selected>Выберите срок</option>
+                <option>1 сутки</option>
+                <option>2–3 суток</option>
+                <option>Неделя</option>
+                <option>Месяц</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="date">Дата начала</label>
+              <input type="date" id="date" name="date" required>
+            </div>
+            <div class="field">
+              <label for="driver">С водителем?</label>
+              <select id="driver" name="driver">
+                <option value="Нет">Без водителя</option>
+                <option value="Да">С личным водителем</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="comment">Комментарий</label>
+            <textarea id="comment" name="comment" placeholder="Адрес подачи, особые пожелания..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-gold btn-large">Отправить заявку</button>
+          <div class="form-message" id="formMessage"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TESTIMONIALS ================= -->
+  <section class="section testimonials" id="reviews">
+    <div class="container">
+      <div class="section-head reveal" style="justify-content: center; text-align: center;">
+        <div>
+          <span class="eyebrow" style="justify-content: center;">Отзывы клиентов</span>
+          <h2>Нам доверяют</h2>
+        </div>
+      </div>
+
+      <div class="slider reveal" id="slider">
+        <div class="slides" id="slides">
+          <div class="slide">
+            <div class="slide-stars">★★★★★</div>
+            <blockquote>«Заказывал Bentley Bentayga на свадьбу. Машина была безупречной, подали точно в срок и с букетом в салоне. Уровень сервиса — выше всяких похвал».</blockquote>
+            <div class="slide-author">Александр Г.<span>Москва · аренда 2 дня</span></div>
+          </div>
+          <div class="slide">
+            <div class="slide-stars">★★★★★</div>
+            <blockquote>«Пользуюсь сервисом третий год. Всегда чистые машины, честные цены и никаких скрытых платежей. Рекомендую всем, кто ценит надёжность».</blockquote>
+            <div class="slide-author">Мария С.<span>Санкт-Петербург · постоянный клиент</span></div>
+          </div>
+          <div class="slide">
+            <div class="slide-stars">★★★★★</div>
+            <blockquote>«Брал Porsche 911 на выходные — эмоции не передать! Оформление заняло 10 минут, никаких лишних вопросов и навязчивых услуг. Теперь только Aurum Drive».</blockquote>
+            <div class="slide-author">Дмитрий К.<span>Казань · аренда 3 дня</span></div>
+          </div>
+          <div class="slide">
+            <div class="slide-stars">★★★★★</div>
+            <blockquote>«С водителем заказывали Mercedes S-Class для деловых партнёров из-за рубежа. Пунктуально, вежливо, в машине вода и кофе. Впечатлило всех».</blockquote>
+            <div class="slide-author">Елена В.<span>Сочи · трансфер</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slider-controls reveal">
+        <button class="slider-btn" id="prevBtn" aria-label="Предыдущий отзыв">←</button>
+        <div class="dots" id="dots"></div>
+        <button class="slider-btn" id="nextBtn" aria-label="Следующий отзыв">→</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CTA BANNER ================= -->
+  <section class="cta-banner">
+    <div class="container reveal">
+      <span class="eyebrow" style="justify-content: center;">Специальное предложение</span>
+      <h2>Скидка 15% на первую аренду</h2>
+      <p>Оформите заявку до конца месяца и получите персональную скидку на любой автомобиль из премиум-парка.</p>
+      <a href="#booking" class="btn btn-gold btn-large">Получить предложение</a>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer id="contacts">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="#hero" class="logo">
+            <div class="logo-mark">A</div>
+            <div class="logo-text">Aurum<span>Drive</span></div>
+          </a>
+          <p>Премиальная аренда автомобилей в Москве, Санкт-Петербурге, Сочи и Казани. Более 120 автомобилей бизнес и люкс класса.</p>
+        </div>
+
+        <div>
+          <h4>Автопарк</h4>
+          <ul>
+            <li><a href="#fleet">Седаны</a></li>
+            <li><a href="#fleet">Купе</a></li>
+            <li><a href="#fleet">Внедорожники</a></li>
+            <li><a href="#fleet">Кабриолеты</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Компания</h4>
+          <ul>
+            <li><a href="#features">Преимущества</a></li>
+            <li><a href="#reviews">Отзывы</a></li>
+            <li><a href="#booking">Бронирование</a></li>
+            <li><a href="#contacts">Контакты</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Контакты</h4>
+          <ul>
+            <li><a href="tel:+992029119090">+992 02 911 90 90</a></li>
+            <li><a href="mailto:info@aurumdrive.ru">info@aurumdrive.ru</a></li>
+            <li>Москва, Пресненская наб., 12</li>
+            <li>Ежедневно · круглосуточно</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Aurum Drive. Все права защищены.</span>
+        <span>Политика конфиденциальности · Договор аренды</span>
+      </div>
+    </div>
+  </footer>
+
+<script>
+  // ---------- header scroll effect ----------
+  const header = document.getElementById('header');
+
+  window.addEventListener('scroll', () => {
+    header.classList.toggle('scrolled', window.scrollY > 30);
+  });
+
+  // ---------- mobile menu ----------
+  const burger = document.getElementById('burger');
+  const mobileMenu = document.getElementById('mobileMenu');
+
+  function toggleMenu() {
+    const isOpen = mobileMenu.classList.toggle('open');
+    burger.classList.toggle('open', isOpen);
+    document.body.style.overflow = isOpen ? 'hidden' : '';
+  }
+
+  burger.addEventListener('click', toggleMenu);
+
+  mobileMenu.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      mobileMenu.classList.remove('open');
+      burger.classList.remove('open');
+      document.body.style.overflow = '';
+    });
+  });
+
+  // ---------- fleet filter ----------
+  const filterButtons = document.querySelectorAll('.filter-btn');
+  const carCards = document.querySelectorAll('.car-card');
+
+  filterButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const filter = btn.dataset.filter;
+
+      carCards.forEach(card => {
+        const show = filter === 'all' || card.dataset.category === filter;
+        card.classList.toggle('hidden', !show);
+      });
+    });
+  });
+
+  // ---------- rent buttons: pre-select car and scroll to booking ----------
+  const carSelect = document.getElementById('car');
+
+  carCards.forEach(card => {
+    const rentBtn = card.querySelector('a[href="#booking"]');
+    if (rentBtn) {
+      const carName = card.querySelector('h3').textContent.trim();
+      rentBtn.addEventListener('click', () => {
+        const option = Array.from(carSelect.options).find(o => o.textContent.trim() === carName);
+        if (option) {
+          carSelect.value = option.value;
+        }
+      });
+    }
+  });
+
+  // ---------- image fallback: if a photo fails to load ----------
+  const fallbackPhoto = 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=900&q=80';
+
+  document.querySelectorAll('.car-media img, .hero-photo').forEach(img => {
+    img.addEventListener('error', () => {
+      img.src = fallbackPhoto;
+    }, { once: true });
+  });
+
+  // ---------- testimonials slider ----------
+  const slidesTrack = document.getElementById('slides');
+  const slides = slidesTrack.querySelectorAll('.slide');
+  const dotsContainer = document.getElementById('dots');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  let currentSlide = 0;
+
+  slides.forEach((_, i) => {
+    const dot = document.createElement('button');
+    dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.setAttribute('aria-label', 'Отзыв ' + (i + 1));
+    dot.addEventListener('click', () => goToSlide(i));
+    dotsContainer.appendChild(dot);
+  });
+
+  const dots = dotsContainer.querySelectorAll('.dot');
+
+  function goToSlide(index) {
+    currentSlide = (index + slides.length) % slides.length;
+    slidesTrack.style.transform = 'translateX(-' + (currentSlide * 100) + '%)';
+    dots.forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+  }
+
+  nextBtn.addEventListener('click', () => goToSlide(currentSlide + 1));
+  prevBtn.addEventListener('click', () => goToSlide(currentSlide - 1));
+
+  // autoplay, pauses on hover
+  let sliderTimer = setInterval(() => goToSlide(currentSlide + 1), 6000);
+  const slider = document.getElementById('slider');
+
+  slider.addEventListener('mouseenter', () => clearInterval(sliderTimer));
+  slider.addEventListener('mouseleave', () => {
+    sliderTimer = setInterval(() => goToSlide(currentSlide + 1), 6000);
+  });
+
+  // swipe support for touch devices
+  let touchStartX = 0;
+  slider.addEventListener('touchstart', e => {
+    touchStartX = e.changedTouches[0].clientX;
+  }, { passive: true });
+  slider.addEventListener('touchend', e => {
+    const diff = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(diff) > 50) {
+      goToSlide(currentSlide + (diff < 0 ? 1 : -1));
+    }
+  }, { passive: true });
+
+  // ---------- booking form ----------
+  const form = document.getElementById('bookingForm');
+  const formMessage = document.getElementById('formMessage');
+
+  function showMessage(text, type) {
+    formMessage.textContent = text;
+    formMessage.className = 'form-message ' + type;
+    setTimeout(() => {
+      formMessage.className = 'form-message';
+      formMessage.textContent = '';
+    }, 5000);
+  }
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+
+    const name = document.getElementById('name');
+    const phone = document.getElementById('phone');
+    const car = document.getElementById('car');
+    const date = document.getElementById('date');
+
+    if (!name.value.trim()) {
+      showMessage('Пожалуйста, укажите ваше имя', 'error');
+      name.focus();
+      return;
+    }
+
+    if (!/^[+()\-\s\d]{10,18}$/.test(phone.value.trim())) {
+      showMessage('Введите корректный номер телефона', 'error');
+      phone.focus();
+      return;
+    }
+
+    if (!car.value) {
+      showMessage('Выберите автомобиль из списка', 'error');
+      car.focus();
+      return;
+    }
+
+    if (!date.value) {
+      showMessage('Укажите дату начала аренды', 'error');
+      date.focus();
+      return;
+    }
+
+    showMessage('Спасибо, ' + name.value.trim() + '! Заявка отправлена. Менеджер свяжется с вами в течение 15 минут.', 'success');
+    form.reset();
+  });
+
+  // ---------- reveal on scroll ----------
+  const revealElements = document.querySelectorAll('.reveal');
+
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  revealElements.forEach(el => {
+    el.style.transitionDelay = '0ms';
+    revealObserver.observe(el);
+  });
+
+  // ---------- smooth anchor offset ----------
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', e => {
+      const targetId = anchor.getAttribute('href');
+      if (targetId.length > 1) {
+        const target = document.querySelector(targetId);
+        if (target) {
+          e.preventDefault();
+          const offset = 80;
+          const top = target.getBoundingClientRect().top + window.scrollY - offset;
+          window.scrollTo({ top, behavior: 'smooth' });
+        }
+      }
+    });
+  });
+</script>
+</body>
+</html>
